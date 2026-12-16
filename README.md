@@ -1,70 +1,27 @@
-# 🦝 Computer Vision II: ViT & Grounded-SAM Raccoon Detection
+# Vision Transformers and automatic image labeling
 
-This repository contains an end-to-end Computer Vision project featuring advanced image classification and an automated object detection pipeline. 
+I worked on two ways to learn from images in my second DSAI 544 assignment at Boğaziçi University. I built a Vision Transformer for CIFAR-10 and used text prompts to create training labels for raccoon detection and segmentation.
 
-The project is divided into two primary technical phases:
-1. **Vision Transformer (ViT)**: A modern approach to image classification using self-attention mechanisms.
-2. **Grounded-SAM to YOLO**: A zero-shot automated labeling pipeline for custom raccoon detection and segmentation.
+**[Open the notebook](DSAI544_Assignment_2.ipynb)** · [Original package versions](requirements.txt)
 
----
+## Image classification
 
-## 🛠️ Project Architecture
+The first exercise splits each image into patches with a convolution, applies multi-head self-attention and combines the patch representations for classification. Look for `ConvPatchEmbedding`, `MultiHeadSelfAttention` and `VisionTransformer` to follow the implementation.
 
-### 1. Image Classification with ViT
-Instead of standard Convolutional Neural Networks (CNNs), this project implements a **Vision Transformer**. 
-* **Convolutional Patch Embedding**: The model treats image patches as "words" in a sequence.
-* **Self-Attention**: Captures global context and relationships between different parts of the image simultaneously.
+## From a text prompt to a detector
 
-### 2. Automated Raccoon Detection Pipeline (Grounded-SAM)
-To avoid manual annotation of the raccoon dataset, I implemented a "Zero-Shot" labeling workflow:
-* **Grounding DINO**: Uses text prompts (e.g., "raccoon") to detect objects without prior training.
-* **Segment Anything Model (SAM)**: Generates high-fidelity segmentation masks based on the DINO bounding boxes.
-* **YOLO Training**: The resulting auto-generated labels are used to train a YOLO model for real-time inference.
+1. Grounding DINO proposes boxes for the prompt `raccoons`. Segment Anything generates masks from those boxes.
+2. The notebook exports the labels and includes a widget for inspecting individual images and annotations.
+3. The detection and segmentation runs use YOLOv8s and YOLO11n-seg respectively. Both use 416-pixel inputs and a maximum of 50 epochs.
 
----
+The labels come from another model. Inspect missed objects and mask quality before interpreting the validation metrics.
 
-## 📂 Repository Structure
+## Running the original experiments
 
-```text
-├── DSAI544_Assignment_2.ipynb  # Core project logic and experiments
-├── requirements.txt            # Environment dependencies
-├── .gitignore                  # Excludes heavy datasets and weights
-└── README.md                   # Project documentation
-```
+The notebook contains saved outputs and local paths from the original run. Use a CUDA environment for the training cells. The [requirements file](requirements.txt) records the original environment, including two OpenCV distributions. Choose the one appropriate for your environment.
 
----
+- **Classification** · Torchvision downloads CIFAR-10 into `./data`. Run the first exercise independently of the raccoon data.
+- **Labeling** · Supply your own JPEG images. Set `images_path` and `labels_path` to local directories. Skip ZIP extraction if the images are already unpacked.
+- **Training and review** · Update `base_dir`, `data_yaml_path` and the example image and plot paths. Check the generated YAML against your actual split directories before training.
 
-## 🚀 Getting Started
-
-### Prerequisites
-* Python 3.9+
-* GPU with CUDA support (Recommended for Grounded-SAM and YOLO training)
-
-### Installation
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/Ahmet-Yusuf-Ozturk/Computer_Vision_2.git
-   cd Computer_Vision_2
-   ```
-
-2. **Install dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-### Data Preparation
-To keep this repository lightweight, raw datasets are excluded. 
-* Place your raccoon images in a folder named `images/`.
-* Download the CIFAR-10 dataset into the `data/` directory.
-* Run the Grounded-SAM cells in the notebook to generate the `labeled_data/` folder automatically.
-
----
-
-## 📊 Results
-* **Classification**: ViT performance on CIFAR-10.
-* **Detection**: YOLO detection results on the custom Raccoon dataset labeled via SAM.
-
----
-## 📜 License
-This project is for educational purposes as part of the DSAI Assignment 2.
-```
+I later used a different labeling model for [EuroLeague player and ball detection](https://github.com/Ahmet-Yusuf-Ozturk/euroleague-player-detection-and-tracking). That project includes the SAM 3 prompts, a Slurm job and conversion to YOLO labels.
